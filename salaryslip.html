@@ -408,6 +408,72 @@ function clearMessages() {
 
 /*
 ============================================================
+LISTEN FOR POSTMESSAGE FROM IFRAME
+============================================================
+*/
+
+window.addEventListener(
+    "message",
+    function(event) {
+
+        // Check if the message is from our iframe
+        if (
+            event.data &&
+            event.data.status
+        ) {
+
+            if (
+                event.data.status === "error"
+            ) {
+
+                // Hide loading
+                loading.style.display =
+                    "none";
+
+                // Enable button
+                generateBtn.disabled =
+                    false;
+
+                generateBtn.textContent =
+                    "Generate & Download Slip";
+
+                // Show error message
+                showError(
+                    event.data.message ||
+                    "An error occurred."
+                );
+
+            } else if (
+                event.data.status === "success"
+            ) {
+
+                // Hide loading
+                loading.style.display =
+                    "none";
+
+                // Enable button
+                generateBtn.disabled =
+                    false;
+
+                generateBtn.textContent =
+                    "Generate & Download Slip";
+
+                // Show success message
+                showSuccess(
+                    event.data.message ||
+                    "Salary slip downloaded successfully."
+                );
+
+            }
+
+        }
+
+    }
+);
+
+
+/*
+============================================================
 FORM SUBMIT
 ============================================================
 */
@@ -697,44 +763,41 @@ loginForm.addEventListener(
                     true;
 
                 /*
-                IMPORTANT: Since we cannot read cross-origin iframe content,
-                we need to handle the response through a different mechanism.
-                
-                The Apps Script should redirect to a URL with query parameters
-                or use postMessage to communicate back.
-                
-                For now, we'll assume success and show appropriate messages.
+                The iframe loads the Apps Script response.
+                The response will use postMessage to communicate
+                back to this parent window.
                 */
 
-                // Check if the iframe URL contains error indicators
-                try {
-                    // We can't access iframe.contentWindow.location due to CORS
-                    // So we'll use a different approach - Apps Script will set a cookie or use postMessage
-                } catch(e) {
-                    // Cross-origin access denied - this is expected
-                }
-
+                // Set a timeout to show a message if the iframe
+                // doesn't send a postMessage
                 setTimeout(
                     function() {
 
-                        loading.style.display =
-                            "none";
+                        // If we haven't received a postMessage yet
+                        // but the iframe loaded, assume success
+                        if (
+                            !authFailed &&
+                            loading.style.display !== "none"
+                        ) {
 
-                        generateBtn.disabled =
-                            false;
+                            loading.style.display =
+                                "none";
 
-                        generateBtn.textContent =
-                            "Generate & Download Slip";
+                            generateBtn.disabled =
+                                false;
 
-                        // Show success message by default
-                        showSuccess(
-                            "Salary slip generated. Your download should start automatically."
-                        );
+                            generateBtn.textContent =
+                                "Generate & Download Slip";
+
+                            showSuccess(
+                                "Salary slip generated. Your download should start automatically."
+                            );
+
+                        }
 
                     },
-                    1000
+                    3000
                 );
-
 
                 /*
                 Cleanup after enough time for
@@ -769,9 +832,6 @@ loginForm.addEventListener(
                     generateBtn.textContent =
                         "Generate & Download Slip";
 
-                    // Since we can't read the response directly,
-                    // we show a generic message.
-                    // The actual validation happens on the server side.
                     showSuccess(
                         "Request sent to the salary server. Please check your downloads."
                     );
@@ -832,28 +892,6 @@ loginForm.addEventListener(
             );
 
         }
-
-    }
-);
-
-
-/*
-============================================================
-PASSWORD INPUT
-============================================================
-*/
-
-ifsc.addEventListener(
-    "input",
-    function() {
-
-        /*
-        Keep the value exactly as entered.
-
-        Your Apps Script currently compares this
-        value against the IFSC/password field in
-        the Google Sheet.
-        */
 
     }
 );
