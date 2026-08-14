@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salary Slip Portal</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 40px 45px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .logo h1 {
+      color: #1a3b5d;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .logo p {
+      color: #64748b;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #f8fafc;
+      color: #1e2a3a;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #667eea;
+      outline: none;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #loading {
+      text-align: center;
+      margin-top: 20px;
+      color: #64748b;
+      display: none;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 15px;
+      display: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #dc2626;
+    }
+
+    .success-msg {
+      background: #d1fae5;
+      color: #065f46;
+      border-left: 4px solid #059669;
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 20px;
+      color: #94a3b8;
+      font-size: 12px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 15px;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 25px 20px;
+      }
+
+      .logo h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">
+    <h1>📄 Salary Slip</h1>
+    <p>Secure Employee Portal</p>
+  </div>
+
+  <form id="loginForm">
+
+    <div class="form-group">
+      <label for="bankAc">Enter Login ID</label>
+
+      <input
+        type="text"
+        id="bankAc"
+        placeholder="Enter your ID"
+        autocomplete="username"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="ifsc">🔑 Enter Password</label>
+
+      <input
+        type="password"
+        id="ifsc"
+        placeholder="Enter Password"
+        autocomplete="current-password"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="monthSelect">📅 Select Month</label>
+
+      <select id="monthSelect" required>
+
+        <option value="">-- Choose Month --</option>
+
+        <option value="Jan">January</option>
+        <option value="Feb">February</option>
+        <option value="Mar">March</option>
+        <option value="Apr">April</option>
+        <option value="May">May</option>
+        <option value="Jun">June</option>
+        <option value="Jul">July</option>
+        <option value="Aug">August</option>
+        <option value="Sep">September</option>
+        <option value="Oct">October</option>
+        <option value="Nov">November</option>
+        <option value="Dec">December</option>
+
+      </select>
+    </div>
+
+    <button
+      type="submit"
+      class="btn"
+      id="generateBtn"
+    >
+      Generate & Download Slip
+    </button>
+
+  </form>
+
+  <div id="loading">
+
+    <div class="spinner"></div>
+
+    <p style="margin-top:10px;">
+      Generating your salary slip...
+    </p>
+
+  </div>
+
+  <div
+    id="errorMsg"
+    class="message error-msg">
+  </div>
+
+  <div
+    id="successMsg"
+    class="message success-msg">
+  </div>
+
+  <div class="footer-text">
+    Secure &bull; Confidential &bull; For authorized employees only
+  </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   GOOGLE APPS SCRIPT URL
+   ========================================================= */
+
+const APPS_SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbwUhbTecb_PQUnzJpB0yeMmmy6NIIacvyliUyI9roSqX0e6m_c23E60fMMrE9lJ9iby/exec";
+
+
+/* =========================================================
+   ELEMENTS
+   ========================================================= */
+
+const form =
+  document.getElementById("loginForm");
+
+const loginIdInput =
+  document.getElementById("bankAc");
+
+const passwordInput =
+  document.getElementById("ifsc");
+
+const monthSelect =
+  document.getElementById("monthSelect");
+
+const generateBtn =
+  document.getElementById("generateBtn");
+
+const loading =
+  document.getElementById("loading");
+
+const errorMsg =
+  document.getElementById("errorMsg");
+
+const successMsg =
+  document.getElementById("successMsg");
+
+
+/* =========================================================
+   SHOW ERROR
+   ========================================================= */
+
+function showError(message) {
+
+  errorMsg.textContent =
+    "❌ " + message;
+
+  errorMsg.style.display =
+    "block";
+
+  successMsg.style.display =
+    "none";
+}
+
+
+/* =========================================================
+   SHOW SUCCESS
+   ========================================================= */
+
+function showSuccess(message) {
+
+  successMsg.textContent =
+    "✅ " + message;
+
+  successMsg.style.display =
+    "block";
+
+  errorMsg.style.display =
+    "none";
+}
+
+
+/* =========================================================
+   CLEAR MESSAGES
+   ========================================================= */
+
+function clearMessages() {
+
+  errorMsg.textContent = "";
+
+  successMsg.textContent = "";
+
+  errorMsg.style.display = "none";
+
+  successMsg.style.display = "none";
+}
+
+
+/* =========================================================
+   FORM SUBMISSION
+   ========================================================= */
+
+form.addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    clearMessages();
+
+
+    const loginId =
+      loginIdInput.value.trim();
+
+    const password =
+      passwordInput.value.trim();
+
+    const month =
+      monthSelect.value;
+
+
+    /* VALIDATION */
+
+    if (!loginId) {
+
+      showError(
+        "Please enter your Login ID."
+      );
+
+      return;
+    }
+
+
+    if (!password) {
+
+      showError(
+        "Please enter your Password."
+      );
+
+      return;
+    }
+
+
+    if (!month) {
+
+      showError(
+        "Please select a month."
+      );
+
+      return;
+    }
+
+
+    /* UI */
+
+    generateBtn.disabled =
+      true;
+
+    generateBtn.textContent =
+      "Processing...";
+
+    loading.style.display =
+      "block";
+
+
+    try {
+
+      /*
+       * SEND DATA TO GOOGLE APPS SCRIPT
+       */
+
+      const response =
+        await fetch(
+          APPS_SCRIPT_URL,
+          {
+
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json"
+            },
+
+            body: JSON.stringify({
+
+              loginId: loginId,
+
+              password: password,
+
+              month: month
+
+            })
+
+          }
+        );
+
+
+      /*
+       * CHECK RESPONSE
+       */
+
+      if (!response.ok) {
+
+        throw new Error(
+          "Apps Script returned HTTP " +
+          response.status
+        );
+
+      }
+
+
+      /*
+       * READ RESPONSE
+       */
+
+      const result =
+        await response.json();
+
+
+      /*
+       * CHECK SERVER RESULT
+       */
+
+      if (!result.success) {
+
+        throw new Error(
+          result.error ||
+          "Salary slip could not be generated."
+        );
+
+      }
+
+
+      /*
+       * BASE64 PDF
+       */
+
+      const binary =
+        atob(result.pdf);
+
+
+      const bytes =
+        new Uint8Array(
+          binary.length
+        );
+
+
+      for (
+        let i = 0;
+        i < binary.length;
+        i++
+      ) {
+
+        bytes[i] =
+          binary.charCodeAt(i);
+
+      }
+
+
+      /*
+       * CREATE PDF
+       */
+
+      const blob =
+        new Blob(
+          [bytes],
+          {
+            type:
+              "application/pdf"
+          }
+        );
+
+
+      /*
+       * DOWNLOAD
+       */
+
+      const url =
+        URL.createObjectURL(blob);
+
+
+      const link =
+        document.createElement("a");
+
+
+      link.href = url;
+
+      link.download =
+        "Salary_Slip_" +
+        loginId +
+        "_" +
+        month +
+        "_" +
+        new Date().getFullYear() +
+        ".pdf";
+
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      document.body.removeChild(link);
+
+
+      setTimeout(
+        function() {
+
+          URL.revokeObjectURL(url);
+
+        },
+        5000
+      );
+
+
+      showSuccess(
+        "Salary slip downloaded successfully!"
+      );
+
+    }
+
+    catch (error) {
+
+      console.error(
+        "Salary Slip Error:",
+        error
+      );
+
+
+      showError(
+        error.message ||
+        "Unable to generate salary slip."
+      );
+
+    }
+
+    finally {
+
+      loading.style.display =
+        "none";
+
+      generateBtn.disabled =
+        false;
+
+      generateBtn.textContent =
+        "Generate & Download Slip";
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   PASSWORD INPUT
+   ========================================================= */
+
+passwordInput.addEventListener(
+  "input",
+  function() {
+
+    this.value =
+      this.value.toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
+
+  }
+);
+
+</script>
+
+</body>
+</html>
